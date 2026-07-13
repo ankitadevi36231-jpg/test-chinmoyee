@@ -7,7 +7,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <style>
         body { font-family: 'Poppins', sans-serif; }
@@ -19,6 +18,16 @@
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* অটো-পেন্ডিং প্রোগ্রামের জন্য সুন্দর অ্যাম্বার/হলুদ গ্রেডিয়েন্ট */
+        .bg-pending-gradient {
+            background: linear-gradient(135deg, #b45309 0%, #451a03 100%);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+        /* অটো-ডান প্রোগ্রামের জন্য স্পষ্ট ও আকর্ষণীয় ডিপ গ্রিন গ্রেডিয়েন্ট */
+        .bg-done-gradient {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            border: 1px solid rgba(52, 211, 153, 0.5);
         }
         .hidden-section { display: none !important; }
         .nav-btn-active { color: #34d399; text-shadow: 0 0 8px rgba(52, 211, 153, 0.4); }
@@ -49,7 +58,7 @@
                     <form onsubmit="handleLogin(event)" class="space-y-4">
                         <input type="tel" id="loginPhone" required placeholder="Phone Number" class="w-full bg-black/30 border border-emerald-500/20 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-emerald-400 placeholder-white/40">
                         <input type="password" required placeholder="Password" class="w-full bg-black/30 border border-emerald-500/20 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-emerald-400 placeholder-white/40">
-                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 py-3 rounded-xl font-semibold shadow-md cursor-pointer mt-2 hover:opacity-95 active:scale-98 transition-all">Sign In</button>
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 py-3 rounded-xl font-semibold shadow-md cursor-pointer mt-2">Sign In</button>
                     </form>
                     <p class="text-center text-xs text-white/50 mt-6">New to portal? <button onclick="toggleAuthForms()" class="text-emerald-400 font-semibold underline ml-1 cursor-pointer">Create Account</button></p>
                 </div>
@@ -61,12 +70,11 @@
                         <input type="text" required placeholder="Full Name" class="w-full bg-black/30 border border-emerald-500/20 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-emerald-400 placeholder-white/40">
                         <input type="tel" required placeholder="Phone Number" class="w-full bg-black/30 border border-emerald-500/20 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-emerald-400 placeholder-white/40">
                         <input type="password" required placeholder="Create Password" class="w-full bg-black/30 border border-emerald-500/20 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-emerald-400 placeholder-white/40">
-                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 py-3 rounded-xl font-semibold shadow-md cursor-pointer mt-2 hover:opacity-95 active:scale-98 transition-all">Register Now</button>
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 py-3 rounded-xl font-semibold shadow-md cursor-pointer mt-2">Register Now</button>
                     </form>
                     <p class="text-center text-xs text-white/50 mt-6">Have account? <button onclick="toggleAuthForms()" class="text-emerald-400 font-semibold underline ml-1 cursor-pointer">Sign In</button></p>
                 </div>
             </main>
-            <div class="h-4"></div>
         </div>
 
         <div id="appDashboardLayout" class="hidden-section w-full flex-grow flex flex-col pb-24">
@@ -85,11 +93,11 @@
                         <div class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="roleIndicator"></div>
                         <span id="userRoleDisplay">..</span>
                     </span>
-                    <button onclick="handleLogout()" class="text-xs text-rose-400 bg-rose-500/10 p-2 rounded-lg hover:bg-rose-500/20 transition-all"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                    <button onclick="handleLogout()" class="text-xs text-rose-400 bg-rose-500/10 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
                 </div>
             </header>
 
-            <main class="p-4 space-y-5 flex-grow">
+            <main class="p-4 space-y-5 flex-grow overflow-y-auto max-h-[calc(100vh-140px)]">
                 <section id="homeSection" class="space-y-5">
                     <div class="grid grid-cols-2 gap-3">
                         <div class="glass-card p-4 rounded-2xl text-center col-span-2">
@@ -106,57 +114,62 @@
                         </div>
                     </div>
 
-                    <div id="mainAdminSettings" class="glass-card rounded-2xl p-4 hidden-section border border-amber-500/20 space-y-3">
-                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider"><i class="fa-solid fa-user-shield mr-1"></i> Role & Access Control</h3>
-                        <form onsubmit="updateUserRoleByAdmin(event)" class="space-y-2">
-                            <input type="tel" required placeholder="User Phone Number" id="targetUserPhone" class="w-full bg-black/30 border border-white/10 rounded-lg py-2 px-3 text-xs focus:outline-none">
-                            <div class="grid grid-cols-2 gap-2">
-                                <select id="targetUserRole" class="bg-emerald-950 border border-white/10 rounded-lg p-2 text-xs text-white">
-                                    <option value="Sub-Admin">Sub-Admin</option>
-                                    <option value="General User">General User</option>
-                                    <option value="Admin">Admin</option>
-                                </select>
-                                <select id="targetUserAccess" class="bg-emerald-950 border border-white/10 rounded-lg p-2 text-xs text-white">
-                                    <option value="Approved">Approved</option>
-                                    <option value="Pending">Pending</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="w-full bg-amber-500 text-black font-bold py-2 rounded-lg text-xs cursor-pointer active:scale-98 transition-all">Sync Permissions</button>
-                        </form>
+                    <div class="glass-card rounded-2xl p-4 border border-teal-500/20">
+                        <h3 class="text-xs font-bold text-teal-300 uppercase mb-3 tracking-wider"><i class="fa-solid fa-guitar mr-1"></i> Program Management</h3>
+                        <div class="space-y-3" id="programProjectsContainer"></div>
                     </div>
 
                     <div class="glass-card rounded-2xl p-4">
-                        <h3 class="text-xs font-bold text-emerald-400 uppercase mb-3 tracking-wider"><i class="fa-solid fa-list-check mr-1"></i> Ledger History</h3>
-                        <div class="max-h-64 overflow-y-auto pr-1 space-y-3" id="ledgerHistoryContainer"></div>
+                        <h3 class="text-xs font-bold text-emerald-400 uppercase mb-3 tracking-wider"><i class="fa-solid fa-list-check mr-1"></i> General Ledger History</h3>
+                        <div class="space-y-3" id="ledgerHistoryContainer"></div>
                     </div>
                 </section>
 
                 <section id="accountsSection" class="hidden-section manager-accessible">
                     <div class="glass-card rounded-2xl p-5 space-y-4">
                         <h3 class="text-sm font-bold text-white uppercase tracking-wide"><i class="fa-solid fa-calculator text-emerald-400 mr-1"></i> Add Account Entry</h3>
-                        <form id="expenseForm" onsubmit="submitExpense(event)" class="space-y-4">
-                            <select id="expenseCategory" onchange="checkCategory(this)" class="w-full bg-emerald-950 border border-white/10 rounded-lg p-2.5 text-xs text-white">
-                                <option value="প্র্যাকটিস প্যাড খরচ">প্র্যাকটিস প্যাড খরচ</option>
-                                <option value="নাস্তা খরচ">নাস্তা খরচ</option>
-                                <option value="গাড়ি ভাড়া খরচ">গাড়ি ভাড়া খরচ</option>
-                                <option value="প্রোগ্রাম থেকে পাওয়া টাকা">প্রোগ্রাম থেকে পাওয়া টাকা (Income)</option>
-                                <option value="ইন্ডিপেনডেন্ট/ইত্যাদি খরচ">ইত্যাদি খরচ (Custom)</option>
-                            </select>
+                        
+                        <label class="text-[11px] text-white/60 block -mb-2">Select Category Type</label>
+                        <select id="expenseCategory" onchange="toggleFormMode(this.value)" class="w-full bg-emerald-950 border border-white/10 rounded-lg p-2.5 text-xs text-white">
+                            <option value="প্র্যাকটিস প্যাড খরচ">প্র্যাকটিস প্যাড খরচ</option>
+                            <option value="নাস্তা খরচ">নাস্তা খরচ</option>
+                            <option value="গাড়ি ভাড়া খরচ">গাড়ি ভাড়া খরচ</option>
+                            <option value="ইন্ডিপেনডেন্ট/ইত্যাদি খরচ">ইত্যাদি খরচ (Custom)</option>
+                            <option value="প্রোগ্রাম থেকে পাওয়া টাকা">প্রোগ্রাম থেকে পাওয়া টাকা (Income/Project)</option>
+                        </select>
+
+                        <form id="generalExpenseForm" onsubmit="submitGeneralExpense(event)" class="space-y-4">
                             <div id="customCategoryDiv" class="hidden-section">
                                 <input type="text" id="customCategoryName" placeholder="খরচের নাম বাংলায় লিখুন" class="w-full bg-black/30 border border-amber-500/20 rounded-lg p-2.5 text-xs">
                             </div>
                             <input type="number" required id="expenseAmount" placeholder="Amount (৳)" class="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs">
-                            <button type="submit" class="w-full bg-emerald-500 text-black font-bold py-2.5 rounded-lg text-xs cursor-pointer active:scale-98 transition-all">Submit Ledger</button>
+                            <input type="text" id="expenseDetails" placeholder="Details / বিবরণ (ঐচ্ছিক)" class="w-full bg-black/30 border border-white/10 rounded-lg p-2.5 text-xs text-white">
+                            <button type="submit" class="w-full bg-emerald-500 text-black font-bold py-2.5 rounded-lg text-xs cursor-pointer">Submit General Ledger</button>
+                        </form>
+
+                        <form id="programProjectForm" onsubmit="submitProgramProject(event)" class="space-y-4 hidden-section bg-black/20 p-4 rounded-xl border border-teal-500/20">
+                            <h4 class="text-xs font-bold text-teal-300 uppercase border-b border-white/10 pb-1">Program Details Form</h4>
+                            
+                            <input type="text" required id="progName" placeholder="প্রোগ্রামের নাম (যেমন: চুয়েট কনসার্ট)" class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs">
+                            <input type="number" required id="progTotalIncome" placeholder="মোট প্রাপ্ত টাকা / Total Income (৳)" class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs">
+                            
+                            <div class="space-y-2">
+                                <label class="text-[10px] text-teal-400 font-bold block">প্রোগ্রামের খরচসমূহ (Program Expenses Breakdown):</label>
+                                <div id="progExpensesList" class="space-y-2"></div>
+                                <button type="button" onclick="addProgramExpenseRow()" class="bg-white/10 border border-white/20 text-white text-[10px] py-1.5 px-3 rounded-md hover:bg-white/20"><i class="fa-solid fa-plus mr-1"></i>Add Program Expense</button>
+                            </div>
+
+                            <button type="submit" class="w-full bg-teal-500 text-black font-bold py-2.5 rounded-lg text-xs cursor-pointer mt-2">Submit Full Program Sheet</button>
                         </form>
                     </div>
                 </section>
 
                 <section id="scheduleSection" class="hidden-section space-y-4">
                     <div class="flex justify-between items-center">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Schedules</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white">Schedules & Timeline</h3>
                         <button onclick="toggleModal('scheduleModal')" class="bg-emerald-500 text-black font-bold text-[10px] py-1.5 px-3 rounded-lg manager-accessible cursor-pointer"><i class="fa-solid fa-plus"></i> Add</button>
                     </div>
-                    <div class="space-y-4 overflow-y-auto max-h-[65vh]" id="scheduleList"></div>
+                    <div class="space-y-3" id="scheduleList"></div>
                 </section>
 
                 <section id="membersSection" class="hidden-section space-y-4">
@@ -164,7 +177,7 @@
                         <h3 class="text-xs font-bold uppercase tracking-wider text-white">Band Squad</h3>
                         <button onclick="toggleModal('memberModal')" class="bg-emerald-500 text-black font-bold text-[10px] py-1.5 px-3 rounded-lg manager-accessible cursor-pointer"><i class="fa-solid fa-user-plus"></i> Add</button>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 overflow-y-auto max-h-[65vh]" id="membersGrid"></div>
+                    <div class="grid grid-cols-2 gap-3" id="membersGrid"></div>
                 </section>
             </main>
 
@@ -175,7 +188,6 @@
                 <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center gap-1 text-[10px] text-white/40 cursor-pointer"><i class="fa-solid fa-users text-base"></i><span>Squad</span></button>
             </nav>
         </div>
-
     </div>
 
     <div id="scheduleModal" class="fixed inset-0 bg-black/80 flex items-center justify-center hidden-section z-50 p-6">
@@ -187,8 +199,8 @@
                 <input type="date" required class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white">
                 <input type="text" placeholder="Purpose Details" class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white">
                 <div class="flex gap-2 justify-end pt-1">
-                    <button type="button" onclick="toggleModal('scheduleModal')" class="bg-white/10 px-3 py-1.5 rounded-lg text-[10px]">Cancel</button>
-                    <button type="submit" class="bg-emerald-500 text-black font-bold px-3 py-1.5 rounded-lg text-[10px]">Save</button>
+                    <button type="button" onclick="toggleModal('scheduleModal')" class="bg-white/10 px-3 py-1.5 rounded-lg text-[10px] cursor-pointer">Cancel</button>
+                    <button type="submit" class="bg-emerald-500 text-black font-bold px-3 py-1.5 rounded-lg text-[10px] cursor-pointer">Save</button>
                 </div>
             </form>
         </div>
@@ -204,18 +216,18 @@
                 <input type="date" required class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white">
                 <input type="url" placeholder="Image Link (URL)" class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white">
                 <div class="flex gap-2 justify-end pt-1">
-                    <button type="button" onclick="toggleModal('memberModal')" class="bg-white/10 px-3 py-1.5 rounded-lg text-[10px]">Cancel</button>
-                    <button type="submit" class="bg-emerald-500 text-black font-bold px-3 py-1.5 rounded-lg text-[10px]">Save</button>
+                    <button type="button" onclick="toggleModal('memberModal')" class="bg-white/10 px-3 py-1.5 rounded-lg text-[10px] cursor-pointer">Cancel</button>
+                    <button type="submit" class="bg-emerald-500 text-black font-bold px-3 py-1.5 rounded-lg text-[10px] cursor-pointer">Save</button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmzz9g6TWfcovMXA34Vf2tboNccU3q3Fha3rhRHircgBT87kuYrIl5JN0TuSE6VQ0d/exec"; 
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyEmvlrYYLtPzJXPMiLT4y0DtwO77WtJlzswCS2_CNo7_9hPWkaPi6Ns9wqtcAmymw/exec"; 
 
         let APP_USER = { isLoggedIn: false, role: "General User", phone: "" };
-        let ledgers = [], schedules = [], members = [];
+        let ledgers = [], schedules = [], members = [], programProjects = [];
         let totalIncome = 0, totalExpense = 0;
 
         function toggleAuthForms() {
@@ -236,117 +248,44 @@
             document.getElementById(`nav-${tabName}`)?.classList.add('nav-btn-active');
         }
 
-        function checkCategory(select) {
-            document.getElementById('customCategoryDiv').className = select.value === "ইন্ডিপেনডেন্ট/ইত্যাদি খরচ" ? "" : "hidden-section";
+        function toggleFormMode(val) {
+            document.getElementById('customCategoryDiv').className = val === "ইন্ডিপেনডেন্ট/ইত্যাদি খরচ" ? "" : "hidden-section";
+            
+            if(val === "প্রোগ্রাম থেকে পাওয়া টাকা") {
+                document.getElementById('generalExpenseForm').classList.add('hidden-section');
+                document.getElementById('programProjectForm').classList.remove('hidden-section');
+                if(document.getElementById('progExpensesList').children.length === 0){
+                    addProgramExpenseRow(); 
+                }
+            } else {
+                document.getElementById('generalExpenseForm').classList.remove('hidden-section');
+                document.getElementById('programProjectForm').classList.add('hidden-section');
+            }
+        }
+
+        function addProgramExpenseRow() {
+            const container = document.getElementById('progExpensesList');
+            const rowId = 'row_' + Date.now() + Math.floor(Math.random()*100);
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = "flex gap-2 items-center bg-black/30 p-2 rounded-lg border border-white/5";
+            div.innerHTML = `
+                <input type="text" required placeholder="খরচের নাম (যেমন: গাড়িভাড়া)" class="w-1/2 bg-black/20 border border-white/10 rounded p-1.5 text-[11px] row-title">
+                <input type="number" required placeholder="টাকা (৳)" class="w-5/12 bg-black/20 border border-white/10 rounded p-1.5 text-[11px] row-amount">
+                <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-rose-400 p-1"><i class="fa-solid fa-trash-can"></i></button>
+            `;
+            container.appendChild(div);
         }
 
         function toggleLoading(show) {
             document.getElementById('loadingOverlay').className = show ? "absolute inset-0 bg-black/80 z-50 flex flex-col items-center justify-center" : "hidden-section";
         }
 
-        // --- PERFECT 1-PAGE A4 CASH MEMO PRINT ENGINE ---
-        function downloadReceiptPDF(category, type, amount) {
-            const today = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
-            const serialNo = "00" + Math.floor(1000 + Math.random() * 9000); 
-
-            const receiptElement = document.createElement('div');
-            receiptElement.style.width = '740px'; 
-            receiptElement.style.height = 'auto';
-            receiptElement.style.boxSizing = 'border-box';
-            
-            receiptElement.innerHTML = `
-                <div style="padding: 40px 45px; font-family: 'Arial', sans-serif; color: #1f2937; background: #ffffff; box-sizing: border-box; border: 1px solid #cce7d7; position: relative;">
-                    
-                    <div style="position: absolute; top: 0; left: 0; right: 0; height: 8px; background-color: #437a42;"></div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #e5e7eb;">
-                        <div style="display: flex; align-items: center; gap: 15px; width: 60%;">
-                            <img src="https://i.postimg.cc/W46tbRBc/image-removebg-preview-(8).png" style="width: 75px; height: 75px; object-fit: contain;">
-                            <div>
-                                <h1 style="margin: 0; color: #3b6e3a; font-size: 28px; font-weight: bold; letter-spacing: 0.5px;">TEAM CHINMOYEE</h1>
-                                <p style="margin: 3px 0 0 0; font-size: 12px; color: #4b5563; font-style: italic;">Quality You Can Trust</p>
-                            </div>
-                        </div>
-                        <div style="width: 40%; text-align: right; font-size: 11px; color: #4b5563; line-height: 1.5;">
-                            <div style="font-weight: 600; color: #111827; margin-bottom: 2px;"><i class="fa-solid fa-location-dot" style="color:#3b6e3a; margin-right:5px;"></i> Hathazari, Chittagong</div>
-                            <div><i class="fa-solid fa-phone" style="color:#3b6e3a; margin-right:5px;"></i> +880 1781-099407</div>
-                            <div><i class="fa-solid fa-envelope" style="color:#3b6e3a; margin-right:5px;"></i> teamchinmoyee@gmail.com</div>
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <span style="background: linear-gradient(135deg, #437a42 0%, #294d29 100%); color: #ffffff; padding: 6px 35px; font-size: 13px; font-weight: bold; border-radius: 4px; text-transform: uppercase;">CASH MEMO</span>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 20px; padding: 0 5px;">
-                        <div><span style="color: #4b5563;">No.</span> <strong style="color: #dc2626; font-size: 14px;">${serialNo}</strong></div>
-                        <div style="border-bottom: 1px solid #9ca3af; width: 180px; text-align: right; padding-bottom: 2px;"><strong>Date:</strong> ${today}</div>
-                    </div>
-
-                    <div style="font-size: 12px; color: #374151; margin-bottom: 25px; padding: 0 5px; line-height: 2.2;">
-                        <div style="border-bottom: 1px dashed #d1d5db; width: 100%;"><strong>Name :</strong> Team Management System</div>
-                        <div style="border-bottom: 1px dashed #d1d5db; width: 100%;"><strong>Type :</strong> ${type === 'Credit' ? 'Income / কালেকশন' : 'Expense / খরচ'}</div>
-                    </div>
-
-                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; margin-bottom: 30px;">
-                        <thead>
-                            <tr style="background-color: #3b6e3a; color: #ffffff;">
-                                <th style="border: 1px solid #ffffff; padding: 10px; width: 10%;">SL.</th>
-                                <th style="border: 1px solid #ffffff; padding: 10px; width: 60%; text-align: left;">PARTICULARS</th>
-                                <th style="border: 1px solid #ffffff; padding: 10px; width: 10%;">QTY.</th>
-                                <th style="border: 1px solid #ffffff; padding: 10px; width: 20%;">AMOUNT</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td style="border: 1px solid #cce7d7; padding: 12px;">1.</td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px; text-align: left; font-weight: bold; color:#111827;">${category}</td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px;">1</td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px; font-weight: bold;">৳ ${amount}</td>
-                            </tr>
-                            ${Array(4).fill().map((_, i) => `
-                            <tr>
-                                <td style="border: 1px solid #cce7d7; padding: 12px; color: transparent;">${i+2}.</td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px;"></td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px;"></td>
-                                <td style="border: 1px solid #cce7d7; padding: 12px;"></td>
-                            </tr>`).join('')}
-                            <tr>
-                                <td colspan="2" style="border: none;"></td>
-                                <td style="background-color: #3b6e3a; color: #ffffff; border: 1px solid #3b6e3a; padding: 10px; font-weight: bold;">TOTAL</td>
-                                <td style="border: 1px solid #3b6e3a; padding: 10px; font-weight: bold; background-color: #f9fafb; font-size: 14px;">৳ ${amount}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div style="margin-top: 50px;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; padding: 0 10px; margin-bottom: 20px;">
-                            <div style="font-style: italic; color: #3b6e3a; font-weight: bold; font-size: 15px;">Thank You!</div>
-                            <div style="text-align: center; width: 150px; border-top: 2px solid #9ca3af; padding-top: 6px; color: #4b5563; font-weight: 500;">
-                                Authorized Signatory
-                            </div>
-                        </div>
-                        <div style="height: 10px; background: linear-gradient(to right, #294d29, #3b6e3a, #294d29); border-radius: 6px 6px 0 0;"></div>
-                    </div>
-
-                </div>
-            `;
-
-            const opt = {
-                margin:       [0.2, 0.2, 0.2, 0.2],
-                filename:     `TC_Memo_${serialNo}.pdf`,
-                image:        { type: 'jpeg', quality: 1.0 },
-                html2canvas:  { scale: 2.5, useCORS: true, logging: false },
-                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' } 
-            };
-
-            html2pdf().set(opt).from(receiptElement).toPdf().get('pdf').then(function (pdf) {
-                var totalPages = pdf.internal.getNumberOfPages();
-                for (var i = totalPages; i > 1; i--) { pdf.deletePage(i); }
-            }).save();
+        function toggleProjectAccordion(id) {
+            document.getElementById(id).classList.toggle('hidden-section');
         }
 
-        // --- CLOUD DATABASE GATEWAY ---
+        // --- FETCH CENTRAL DATABASE ---
         async function fetchCloudDatabase() {
             toggleLoading(true);
             try {
@@ -356,14 +295,11 @@
                     ledgers = result.data.ledgers || [];
                     schedules = result.data.schedules || [];
                     members = result.data.members || [];
+                    programProjects = result.data.programProjects || [];
                     
-                    totalIncome = 0; totalExpense = 0;
-                    ledgers.forEach(item => {
-                        if(item.type === "Credit") totalIncome += item.amount;
-                        else totalExpense += item.amount;
-                    });
-                    
+                    calculateBalances();
                     updateLedgerUI();
+                    updateProgramProjectsUI();
                     updateScheduleUI();
                     updateMemberUI();
                 }
@@ -371,69 +307,80 @@
             toggleLoading(false);
         }
 
-        function enforceRoleSecurity() {
-            document.getElementById('userRoleDisplay').innerText = APP_USER.role;
-            if (APP_USER.phone === "01781099407") {
-                APP_USER.role = "Admin";
-                document.getElementById('mainAdminSettings').classList.remove('hidden-section');
-            } else {
-                document.getElementById('mainAdminSettings').classList.add('hidden-section');
-            }
-
-            if(APP_USER.role === "Admin" || APP_USER.role === "Sub-Admin") {
-                document.querySelectorAll('.manager-accessible').forEach(e => e.style.display = '');
-                document.getElementById('roleIndicator').className = APP_USER.role === "Admin" ? "w-1.5 h-1.5 rounded-full bg-emerald-400" : "w-1.5 h-1.5 rounded-full bg-cyan-400";
-            } else {
-                document.querySelectorAll('.manager-accessible').forEach(e => e.style.setProperty('display', 'none', 'important'));
-                document.getElementById('roleIndicator').className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-                switchTab('home');
-            }
-        }
-
-        function handleLogin(event) {
-            event.preventDefault();
-            const phone = document.getElementById('loginPhone').value.trim();
-            APP_USER.phone = phone;
-            APP_USER.role = (phone === "01781099407") ? "Admin" : "General User";
-            APP_USER.isLoggedIn = true;
-            
-            document.getElementById('authContainer').classList.add('hidden-section');
-            document.getElementById('appDashboardLayout').classList.remove('hidden-section');
-            
-            enforceRoleSecurity();
-            switchTab('home');
-            fetchCloudDatabase(); 
-            
-            fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'login', phone: phone }) });
-        }
-
-        function handleSignup(event) {
-            event.preventDefault();
-            const inputs = event.target.querySelectorAll('input');
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                body: JSON.stringify({ action: 'signup', name: inputs[0].value, phone: inputs[1].value, password: inputs[2].value })
+        function calculateBalances() {
+            totalIncome = 0; totalExpense = 0;
+            ledgers.forEach(item => {
+                if(item.type === "Credit") totalIncome += item.amount;
+                else totalExpense += item.amount;
             });
-            alert("Signup request sent! Contact Admin.");
-            toggleAuthForms();
-        }
-
-        function updateUserRoleByAdmin(event) {
-            event.preventDefault();
-            const phone = document.getElementById('targetUserPhone').value.trim();
-            const role = document.getElementById('targetUserRole').value;
-            const access = document.getElementById('targetUserAccess').value;
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                body: JSON.stringify({ action: 'updateRoleSettings', targetPhone: phone, newRole: role, newAccess: access })
+            programProjects.forEach(proj => {
+                totalIncome += proj.totalIncome;
+                totalExpense += proj.totalExpense;
             });
-            alert("Permissions synchronized onto central server!");
-            event.target.reset();
         }
 
-        // --- LEDGER UI UPDATED WITH BETTER MARGIN & DISTINCT DEBIT RED COLOR ---
+        // --- Permanent Row Delete System ---
+        async function deleteLedgerItem(id, type) {
+            if(!confirm("Are you sure you want to delete this record permanent?")) return;
+            toggleLoading(true);
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ action: 'deleteItem', id: id, type: type })
+                });
+                setTimeout(fetchCloudDatabase, 1000); 
+            } catch (e) { alert("Error deleting"); toggleLoading(false); }
+        }
+
+        // --- PROGRAM MANAGEMENT UI SECTION (EXPENSES DETAILED ACCORDION) ---
+        function updateProgramProjectsUI() {
+            const container = document.getElementById('programProjectsContainer');
+            if(programProjects.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-white/40 italic text-center py-2">No program metrics registered.</p>`;
+                return;
+            }
+            container.innerHTML = programProjects.map((proj, idx) => {
+                const breakdown = JSON.parse(proj.expensesBreakdown || "[]");
+                const netProfit = proj.totalIncome - proj.totalExpense;
+                const accordionId = `accordion_${idx}`;
+                
+                return `
+                    <div class="bg-black/30 rounded-xl border border-teal-500/20 shadow-sm overflow-hidden">
+                        <div class="p-3 flex justify-between items-center cursor-pointer hover:bg-black/40 select-none" onclick="toggleProjectAccordion('${accordionId}')">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-chevron-down text-[10px] text-teal-400"></i>
+                                <div>
+                                    <h4 class="text-xs font-bold text-white">${proj.programName}</h4>
+                                    <span class="text-[9px] text-teal-300/70 font-medium">Profit: ৳${netProfit}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3" onclick="event.stopPropagation();">
+                                <span class="text-[10px] font-bold text-emerald-400">৳${proj.totalIncome}</span>
+                                <button onclick="deleteLedgerItem('${proj.id}', 'program')" class="text-rose-400/60 hover:text-rose-500 p-1 manager-accessible"><i class="fa-solid fa-trash text-[11px]"></i></button>
+                            </div>
+                        </div>
+                        <div id="${accordionId}" class="hidden-section bg-black/50 p-3 border-t border-white/5 text-[11px] space-y-1.5 text-white/80">
+                            <div class="flex justify-between font-medium text-emerald-300 pb-1 border-b border-white/5">
+                                <span>Total Revenue Amount:</span><span>৳ ${proj.totalIncome}</span>
+                            </div>
+                            <div class="text-[10px] font-semibold text-rose-400 uppercase tracking-wide pt-1">Expenses Breakdowns:</div>
+                            ${breakdown.map(exp => `
+                                <div class="flex justify-between pl-2 border-l border-rose-500/30 text-[10px]">
+                                    <span class="text-white/70">• ${exp.title}</span>
+                                    <span class="font-bold text-rose-300">৳ ${exp.amount}</span>
+                                </div>
+                            `).join('')}
+                            <div class="flex justify-between font-bold text-rose-400 pt-1.5 border-t border-white/5 text-[10px]">
+                                <span>Total Program Cost:</span><span>৳ ${proj.totalExpense}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- GENERAL LEDGER HISTORY UI ---
         function updateLedgerUI() {
             document.getElementById('ledgerHistoryContainer').innerHTML = ledgers.map(item => {
                 const isCredit = item.type === 'Credit';
@@ -441,68 +388,132 @@
                 const textClass = isCredit ? 'text-emerald-400' : 'text-rose-500 font-bold';
                 
                 return `
-                    <div class="flex justify-between items-center bg-black/20 p-3 rounded-xl border-l-4 ${borderClass} shadow-sm transition-all mb-1">
-                        <div>
-                            <p class="text-xs font-semibold text-white/90">${item.category}</p>
-                            <span class="text-[9px] font-bold uppercase tracking-wider ${textClass} mt-0.5 inline-block">${item.type}</span>
+                    <div class="flex justify-between items-center bg-black/20 p-3 rounded-xl border-l-4 ${borderClass} shadow-sm mb-1 text-xs">
+                        <div class="max-w-[60%]">
+                            <p class="font-semibold text-white/90 truncate">${item.category}</p>
+                            ${item.details ? `<p class="text-[10px] text-white/50 italic truncate">${item.details}</p>` : ''}
                         </div>
-                        <div class="flex items-center gap-4">
-                            <span class="text-xs font-bold ${textClass}">৳ ${item.amount}</span>
-                            <button onclick="downloadReceiptPDF('${item.category}', '${item.type}', ${item.amount})" class="text-white/40 hover:text-emerald-400 active:scale-90 p-1.5 cursor-pointer" title="Download Memo">
-                                <i class="fa-solid fa-download text-xs"></i>
-                            </button>
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold ${textClass}">৳ ${item.amount}</span>
+                            <button onclick="deleteLedgerItem('${item.id}', 'general')" class="text-white/30 hover:text-rose-400 p-1 manager-accessible"><i class="fa-solid fa-trash text-[10px]"></i></button>
                         </div>
                     </div>
                 `;
             }).join('');
+            
             document.getElementById('totalCredit').innerText = totalIncome;
             document.getElementById('totalDebit').innerText = totalExpense;
             document.getElementById('netBalance').innerText = (totalIncome - totalExpense);
+            enforceRoleSecurity(); 
         }
 
-        // --- SCHEDULE UI UPDATED WITH BETTER MARGINS ---
+        // --- TIMELINE / SCHEDULES CARD GENERATOR WITH CLEAN DATE BADGES (ENGLISH STATUS) ---
         function updateScheduleUI() {
-            document.getElementById('scheduleList').innerHTML = schedules.map(show => `
-                <div class="glass-card p-4 rounded-xl border-l-4 border-emerald-400 text-xs shadow-md mb-2">
-                    <h4 class="font-bold text-emerald-300 text-sm tracking-wide">${show.showName}</h4>
-                    <p class="text-white/80 mt-1.5 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-[11px] text-emerald-400"></i>${show.location}</p>
-                    ${show.purpose ? `<p class="text-[10px] text-white/50 mt-1 pl-4">${show.purpose}</p>` : ''}
-                    <div class="mt-2.5 pt-2 border-t border-white/5 text-[10px] text-emerald-400/80 font-semibold flex items-center gap-1.5">
-                        <i class="fa-solid fa-calendar"></i>Date: ${show.showDate}
-                    </div>
-                </div>
-            `).join('');
-        }
+            const today = new Date();
+            today.setHours(0,0,0,0);
 
-        function updateMemberUI() {
-            document.getElementById('membersGrid').innerHTML = members.map(m => {
-                const img = m.imageUrl && m.imageUrl.trim() !== "" ? m.imageUrl : "https://placehold.co/150x150/022c22/34d399?text=Member";
+            document.getElementById('scheduleList').innerHTML = schedules.map(show => {
+                const showDateObj = new Date(show.showDate);
+                showDateObj.setHours(0,0,0,0);
+
+                let cardClass = "bg-pending-gradient"; 
+                let statusLabel = "PROGRAM PENDING"; // ইংরেজি করা হলো
+
+                if (showDateObj < today) {
+                    cardClass = "bg-done-gradient";
+                    statusLabel = "PROGRAM DONE"; // ইংরেজি করা হলো
+                }
+
+                const cleanDate = show.showDate ? show.showDate.split('T')[0] : 'No Date';
+
                 return `
-                    <div class="glass-card p-3 rounded-xl flex flex-col items-center text-center text-xs shadow-md">
-                        <div class="w-16 h-16 rounded-full bg-emerald-950 border border-emerald-400 overflow-hidden mb-2 shadow-inner">
-                            <img src="${img}" class="w-full h-full object-cover">
+                    <div class="${cardClass} p-4 rounded-xl text-xs shadow-md mb-2 flex justify-between items-center transition-all duration-300">
+                        <div class="max-w-[62%]">
+                            <h4 class="font-bold text-white text-sm tracking-wide truncate">${show.showName}</h4>
+                            <p class="text-white/80 mt-1 flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-[11px] text-white/60"></i>${show.location}</p>
+                            ${show.purpose ? `<p class="text-[10px] text-white/50 mt-0.5 italic truncate">${show.purpose}</p>` : ''}
+                            
+                            <div class="mt-3 inline-block bg-black/40 border border-white/20 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-emerald-300 tracking-wide shadow-inner">
+                                <i class="fa-solid fa-calendar-days mr-1.5 text-white/60"></i>${cleanDate}
+                            </div>
                         </div>
-                        <h4 class="font-bold text-white tracking-wide truncate w-full">${m.memberName}</h4>
-                        <p class="text-[10px] text-emerald-400 font-medium mt-0.5">${m.role}</p>
-                        <div class="w-full mt-2.5 pt-1.5 border-t border-white/5 text-[9px] text-white/40"><i class="fa-solid fa-cake-candles mr-1 text-[8px]"></i>${m.birthday}</div>
+                        <div class="text-right flex flex-col items-end gap-1.5">
+                            <span class="text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/40 border border-white/10 text-white shadow">
+                                ${statusLabel}
+                            </span>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function submitExpense(event) {
+        // --- SUBMISSIONS HANDLERS ---
+        function submitGeneralExpense(event) {
             event.preventDefault();
             let cat = document.getElementById('expenseCategory').value;
             if(cat === "ইন্ডিপেনডেন্ট/ইত্যাদি খরচ") cat = document.getElementById('customCategoryName').value || "ইত্যাদি খরচ";
             const amt = parseFloat(document.getElementById('expenseAmount').value);
-            const type = (cat.includes("পাওয়া টাকা") || cat.includes("Income")) ? "Credit" : "Debit";
+            const dts = document.getElementById('expenseDetails').value.trim();
 
-            if(type === "Credit") totalIncome += amt; else totalExpense += amt;
-            ledgers.unshift({ category: cat, type: type, amount: amt });
+            const tempId = 'g_' + Date.now();
+            ledgers.unshift({ id: tempId, category: cat, type: "Debit", amount: amt, details: dts });
+            calculateBalances();
             updateLedgerUI();
 
-            fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'addExpense', category: cat, amount: amt }) });
-            document.getElementById('expenseForm').reset();
+            fetch(SCRIPT_URL, { 
+                method: 'POST', 
+                mode: 'no-cors', 
+                body: JSON.stringify({ action: 'addExpense', category: cat, amount: amt, details: dts }) 
+            });
+            document.getElementById('generalExpenseForm').reset();
+            switchTab('home');
+        }
+
+        function submitProgramProject(event) {
+            event.preventDefault();
+            const programName = document.getElementById('progName').value.trim();
+            const totalIncomeVal = parseFloat(document.getElementById('progTotalIncome').value);
+            
+            const rows = document.getElementById('progExpensesList').children;
+            let expensesBreakdown = [];
+            let totalExpenseVal = 0;
+
+            for(let i=0; i<rows.length; i++) {
+                const title = rows[i].querySelector('.row-title').value.trim();
+                const amount = parseFloat(rows[i].querySelector('.row-amount').value) || 0;
+                if(title) {
+                    expensesBreakdown.push({ title: title, amount: amount });
+                    totalExpenseVal += amount;
+                }
+            }
+
+            const tempId = 'p_' + Date.now();
+            programProjects.unshift({
+                id: tempId,
+                programName: programName,
+                totalIncome: totalIncomeVal,
+                totalExpense: totalExpenseVal,
+                expensesBreakdown: JSON.stringify(expensesBreakdown)
+            });
+
+            calculateBalances();
+            updateProgramProjectsUI();
+            updateLedgerUI();
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify({
+                    action: 'addProgramProject',
+                    programName: programName,
+                    totalIncome: totalIncomeVal,
+                    totalExpense: totalExpenseVal,
+                    expensesBreakdown: JSON.stringify(expensesBreakdown)
+                })
+            });
+
+            document.getElementById('programProjectForm').reset();
+            document.getElementById('progExpensesList').innerHTML = "";
             switchTab('home');
         }
 
@@ -526,6 +537,55 @@
             toggleModal('memberModal');
             fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'addMember', ...data }) });
             event.target.reset();
+        }
+
+        // --- BAND MEMBER UI WITH RETURNED BIRTHDAY SYSTEM ---
+        function updateMemberUI() {
+            document.getElementById('membersGrid').innerHTML = members.map(m => {
+                const img = m.imageUrl && m.imageUrl.trim() !== "" ? m.imageUrl : "https://placehold.co/150x150/022c22/34d399?text=Member";
+                const cleanBirthday = m.birthday ? m.birthday.split('T')[0] : '';
+                
+                return `
+                    <div class="glass-card p-3 rounded-xl flex flex-col items-center text-center text-xs shadow-md">
+                        <div class="w-16 h-16 rounded-full bg-emerald-950 border border-emerald-400 overflow-hidden mb-2 shadow-inner">
+                            <img src="${img}" class="w-full h-full object-cover">
+                        </div>
+                        <h4 class="font-bold text-white tracking-wide truncate w-full">${m.memberName}</h4>
+                        <p class="text-[10px] text-emerald-400 font-medium mt-0.5">${m.role}</p>
+                        
+                        ${cleanBirthday ? `
+                        <div class="mt-2 text-[9px] bg-black/30 border border-white/5 rounded px-1.5 py-0.5 text-white/60 w-full truncate">
+                            <i class="fa-solid fa-cake-candles text-[8px] mr-1 text-emerald-400"></i>${cleanBirthday}
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function enforceRoleSecurity() {
+            document.getElementById('userRoleDisplay').innerText = APP_USER.role;
+            if (APP_USER.phone === "01781099407") APP_USER.role = "Admin";
+
+            if(APP_USER.role === "Admin" || APP_USER.role === "Sub-Admin") {
+                document.querySelectorAll('.manager-accessible').forEach(e => e.style.setProperty('display', '', 'important'));
+            } else {
+                document.querySelectorAll('.manager-accessible').forEach(e => e.style.setProperty('display', 'none', 'important'));
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const phone = document.getElementById('loginPhone').value.trim();
+            APP_USER.phone = phone;
+            APP_USER.role = (phone === "01781099407") ? "Admin" : "General User";
+            APP_USER.isLoggedIn = true;
+            
+            document.getElementById('authContainer').classList.add('hidden-section');
+            document.getElementById('appDashboardLayout').classList.remove('hidden-section');
+            
+            enforceRoleSecurity();
+            switchTab('home');
+            fetchCloudDatabase();
         }
 
         function handleLogout() {
